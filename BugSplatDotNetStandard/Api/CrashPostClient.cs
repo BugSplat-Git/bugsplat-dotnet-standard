@@ -290,7 +290,7 @@ namespace BugSplatDotNetStandard.Api
 
         private string CreateBaseUrlFromDatabase(string database)
         {
-            return $"https://{database}.bugsplat.com";
+            return CrashApiHost.GetBaseUrl(database);
         }
 
         private async Task<HttpResponseMessage> GetCrashUploadUrl(
