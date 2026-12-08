@@ -18,77 +18,71 @@ namespace Tests
     public class CrashApiHostTest
     {
         [Test]
-        public void CrashApiHost_GetBaseUrl_ShouldDefaultToDatabaseSubdomain()
+        public void CrashApiHost_GetBaseUrl_ShouldDefaultToHttpsDatabaseSubdomain()
         {
-            Assert.AreEqual("https://mydb.bugsplat.com", CrashApiHost.GetBaseUrl("mydb", null));
-            Assert.AreEqual("https://mydb.bugsplat.com", CrashApiHost.GetBaseUrl("mydb", ""));
+            Assert.AreEqual("https://mydb.bugsplat.com", CrashApiHost.GetBaseUrl("mydb", null, null));
+            Assert.AreEqual("https://mydb.bugsplat.com", CrashApiHost.GetBaseUrl("mydb", "", ""));
         }
 
         [Test]
-        public void CrashApiHost_GetBaseUrl_ShouldHonorBugSplatSubdomainOverride()
+        public void CrashApiHost_GetBaseUrl_ShouldHonorSchemeAndPort()
         {
-            Assert.AreEqual("http://mydb.bugsplat.com:8080", CrashApiHost.GetBaseUrl("mydb", "http://mydb.bugsplat.com:8080"));
+            Assert.AreEqual("http://mydb.bugsplat.com:8080", CrashApiHost.GetBaseUrl("mydb", "http", "8080"));
         }
 
         [Test]
-        public void CrashApiHost_GetBaseUrl_ShouldTrimTrailingSlashes()
+        public void CrashApiHost_GetBaseUrl_ShouldHonorSchemeOrPortAlone()
         {
-            Assert.AreEqual("http://mydb.bugsplat.com:8080", CrashApiHost.GetBaseUrl("mydb", "http://mydb.bugsplat.com:8080//"));
+            Assert.AreEqual("http://mydb.bugsplat.com", CrashApiHost.GetBaseUrl("mydb", "http", null));
+            Assert.AreEqual("https://mydb.bugsplat.com:8443", CrashApiHost.GetBaseUrl("mydb", null, "8443"));
         }
 
-        [Test]
-        public void CrashApiHost_GetBaseUrl_ShouldAllowApexBugSplatHost()
+        [TestCase("HTTP", "http")]
+        [TestCase("Https", "https")]
+        public void CrashApiHost_ParseScheme_ShouldAcceptAnyCaseAndLowercase(string value, string expected)
         {
-            Assert.AreEqual("https://bugsplat.com", CrashApiHost.GetBaseUrl("mydb", "https://bugsplat.com"));
+            Assert.AreEqual(expected, CrashApiHost.ParseScheme(value));
         }
 
-        [Test]
-        public void CrashApiHost_GetBaseUrl_ShouldAcceptSchemeAndHostCaseInsensitively()
+        [TestCase("1", 1)]
+        [TestCase("65535", 65535)]
+        [TestCase("08080", 8080)]
+        public void CrashApiHost_ParsePort_ShouldAcceptPortsInRange(string value, int expected)
         {
-            Assert.AreEqual("HTTPS://MyDb.BugSplat.com:443", CrashApiHost.GetBaseUrl("mydb", "HTTPS://MyDb.BugSplat.com:443"));
+            Assert.AreEqual(expected, CrashApiHost.ParsePort(value));
         }
 
-        // SECURITY: a non-bugsplat.com host must be refused so crash reports can't be
-        // redirected to an arbitrary destination through the environment.
-        [TestCase("http://evil.com:8080")]
-        [TestCase("http://evilbugsplat.com")]
-        [TestCase("http://bugsplat.com.evil.com")]
-        [TestCase("http://bugsplat.com.attacker.net/path")]
-        [TestCase("http://evil.com/x.bugsplat.com")]
-        [TestCase("http://evil.com?x=.bugsplat.com")]
-        [TestCase("http://mydb.bugsplat.com@evil.com")]
-        [TestCase("http://127.0.0.1:8080")]
-        public void CrashApiHost_GetBaseUrl_ShouldRefuseNonBugSplatHosts(string value)
+        // SECURITY: the host always comes from the database. Values that try to smuggle a host,
+        // path or userinfo through either variable are ignored on their own.
+        [TestCase("ftp")]
+        [TestCase("file")]
+        [TestCase("http://evil.com")]
+        [TestCase("https://evil.com:8080")]
+        [TestCase(" http")]
+        [TestCase("http ")]
+        public void CrashApiHost_GetBaseUrl_ShouldIgnoreInvalidScheme(string scheme)
         {
-            Assert.AreEqual("https://mydb.bugsplat.com", CrashApiHost.GetBaseUrl("mydb", value));
+            Assert.AreEqual("https://mydb.bugsplat.com:8080", CrashApiHost.GetBaseUrl("mydb", scheme, "8080"));
         }
 
-        // A bugsplat.com host is not enough: the override has to be a base URL the API path
-        // can be appended to, or every post would fail instead of falling back.
-        [TestCase("bugsplat.com")]
-        [TestCase("mydb.bugsplat.com:8080")]
-        [TestCase("ftp://mydb.bugsplat.com")]
-        [TestCase("file://mydb.bugsplat.com")]
-        [TestCase("https://")]
-        [TestCase("https://:8080")]
-        [TestCase("http://mydb.bugsplat.com/api")]
-        [TestCase("http://mydb.bugsplat.com?x=1")]
-        [TestCase("http://mydb.bugsplat.com#frag")]
-        [TestCase("http://user@mydb.bugsplat.com")]
-        [TestCase("http://mydb.bugsplat.com:")]
-        [TestCase("http://mydb.bugsplat.com:0")]
-        [TestCase("http://mydb.bugsplat.com:65536")]
-        [TestCase("http://mydb.bugsplat.com:80a")]
-        [TestCase("http://mydb bugsplat.com")]
-        [TestCase(" http://mydb.bugsplat.com")]
-        public void CrashApiHost_GetBaseUrl_ShouldRefuseMalformedBaseUrls(string value)
+        [TestCase("0")]
+        [TestCase("65536")]
+        [TestCase("100000")]
+        [TestCase("-1")]
+        [TestCase("+80")]
+        [TestCase("80a")]
+        [TestCase(" 80")]
+        [TestCase("8080@evil.com")]
+        [TestCase("8080/path")]
+        [TestCase("\u0668\u0660")]
+        public void CrashApiHost_GetBaseUrl_ShouldIgnoreInvalidPort(string port)
         {
-            Assert.AreEqual("https://mydb.bugsplat.com", CrashApiHost.GetBaseUrl("mydb", value));
+            Assert.AreEqual("http://mydb.bugsplat.com", CrashApiHost.GetBaseUrl("mydb", "http", port));
         }
     }
 
-    // Reads BUGSPLAT_HOST from the process environment, so it sets and clears the variable
-    // around every test.
+    // Reads BUGSPLAT_SCHEME and BUGSPLAT_PORT from the process environment, so it sets and
+    // clears them around every test.
     [TestFixture]
     [NonParallelizable]
     public class CrashPostClientHostTest
@@ -97,9 +91,10 @@ namespace Tests
 
         [SetUp]
         [TearDown]
-        public void ClearBugSplatHost()
+        public void ClearSchemeAndPort()
         {
-            Environment.SetEnvironmentVariable(CrashApiHost.EnvironmentVariableName, null);
+            Environment.SetEnvironmentVariable(CrashApiHost.SchemeVariableName, null);
+            Environment.SetEnvironmentVariable(CrashApiHost.PortVariableName, null);
         }
 
         [Test]
@@ -113,9 +108,10 @@ namespace Tests
         }
 
         [Test]
-        public async Task CrashPostClient_PostException_ShouldHonorBugSplatHost()
+        public async Task CrashPostClient_PostException_ShouldHonorSchemeAndPort()
         {
-            Environment.SetEnvironmentVariable(CrashApiHost.EnvironmentVariableName, "http://mydb.bugsplat.com:8080");
+            Environment.SetEnvironmentVariable(CrashApiHost.SchemeVariableName, "http");
+            Environment.SetEnvironmentVariable(CrashApiHost.PortVariableName, "8080");
 
             var requests = await PostAndCaptureRequestUris();
 
@@ -124,9 +120,10 @@ namespace Tests
         }
 
         [Test]
-        public async Task CrashPostClient_PostException_ShouldIgnoreRefusedBugSplatHost()
+        public async Task CrashPostClient_PostException_ShouldIgnoreInvalidSchemeAndPort()
         {
-            Environment.SetEnvironmentVariable(CrashApiHost.EnvironmentVariableName, "http://evil.com:8080");
+            Environment.SetEnvironmentVariable(CrashApiHost.SchemeVariableName, "http://evil.com");
+            Environment.SetEnvironmentVariable(CrashApiHost.PortVariableName, "8080@evil.com");
 
             var requests = await PostAndCaptureRequestUris();
 
