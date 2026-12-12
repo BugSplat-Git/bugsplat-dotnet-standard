@@ -294,7 +294,7 @@ namespace Tests
                 database,
                 application,
                 version,
-                "Test feedback title",
+                "Bug",
                 FeedbackPostOptions.Create(bugsplat)
             );
 
@@ -318,7 +318,7 @@ namespace Tests
                 database,
                 application,
                 version,
-                "Test feedback title",
+                "Bug",
                 FeedbackPostOptions.Create(bugsplat)
             );
 
@@ -362,13 +362,13 @@ namespace Tests
                 database,
                 application,
                 version,
-                "Title with \"quotes\"",
+                "Group with \"quotes\"",
                 FeedbackPostOptions.Create(bugsplat)
             );
 
             Assert.IsNotNull(capturedBytes);
             var feedbackJson = Encoding.UTF8.GetString(capturedBytes);
-            Assert.That(feedbackJson, Does.Contain("Title with \\\"quotes\\\""));
+            Assert.That(feedbackJson, Does.Contain("\"title\":\"Group with \\\"quotes\\\"\""));
             Assert.That(feedbackJson, Does.Contain("Line1\\nLine2\\twith \\\"quotes\\\""));
         }
 
@@ -410,7 +410,7 @@ namespace Tests
                 database,
                 application,
                 version,
-                "Test title",
+                "Bug",
                 FeedbackPostOptions.Create(bugsplat),
                 overrideOptions
             );
