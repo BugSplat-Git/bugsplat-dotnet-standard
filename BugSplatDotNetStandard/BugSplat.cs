@@ -260,18 +260,18 @@ namespace BugSplatDotNetStandard
         /// <summary>
         /// Post user feedback to BugSplat
         /// </summary>
-        /// <param name="title">The feedback title, used as the stack key for grouping</param>
-        /// <param name="description">Additional feedback context</param>
+        /// <param name="group">The category the feedback is filed under, such as "Bug", "Friction", "Configuration" or "Idea"</param>
+        /// <param name="description">The specifics of this report</param>
         /// <param name="options">Optional parameters that will override the defaults if provided</param>
         /// <returns>BugSplat's successful response</returns>
-        /// <exception cref="ArgumentException"><paramref name="title"/> is null, empty, or only white space</exception>
+        /// <exception cref="ArgumentException"><paramref name="group"/> is null, empty, or only white space</exception>
         /// <exception cref="System.Net.Http.HttpRequestException">The request couldn't be sent, for example with no network, or BugSplat answered with an error status</exception>
         /// <exception cref="System.Threading.Tasks.TaskCanceledException">The request timed out</exception>
-        public async Task<HttpResponseMessage> PostFeedback(string title, string description = "", FeedbackPostOptions options = null)
+        public async Task<HttpResponseMessage> PostFeedback(string group, string description = "", FeedbackPostOptions options = null)
         {
-            if (string.IsNullOrWhiteSpace(title))
+            if (string.IsNullOrWhiteSpace(group))
             {
-                throw new ArgumentException("title cannot be null, empty, or only white space", nameof(title));
+                throw new ArgumentException("group cannot be null, empty, or only white space", nameof(group));
             }
 
             using (var crashPostClient = new CrashPostClient(HttpClientFactory.Default, S3ClientFactory.Default))
@@ -282,7 +282,7 @@ namespace BugSplatDotNetStandard
                     Database,
                     Application,
                     Version,
-                    title,
+                    group,
                     defaultOptions,
                     options
                 );

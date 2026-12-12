@@ -63,6 +63,12 @@ Additionally, `Post` can be used to upload minidumps to BugSplat.
 await bugsplat.Post(new FileInfo("/path/to/minidump.dmp"));
 ```
 
+`PostFeedback` sends User Feedback to BugSplat. Its first argument is the group: the category the report is filed under, such as `Bug`, `Friction`, `Configuration`, or `Idea`. Put the specifics of the report in the description.
+
+```cs
+await bugsplat.PostFeedback("Bug", "The Save button does nothing after I rename a file.");
+```
+
 Each `Post` method, and `PostFeedback`, returns BugSplat's response when the upload succeeds and throws when it doesn't: `HttpRequestException` when the request can't be sent, for example with no network, or BugSplat answers with an error status (its message is BugSplat's response), and `TaskCanceledException` when it times out. Invalid arguments throw `ArgumentException` or `ArgumentNullException`.
 
 The default values for description, email, key, and user can be overridden in the call to Post. Additional attachments can also be specified in the call to the `Post` method. If BugSplat can't read an attachment (e.g., the file is in use), it will be skipped. Please note that the total size of the Post body and all attachments is limited to **100MB** by default.
