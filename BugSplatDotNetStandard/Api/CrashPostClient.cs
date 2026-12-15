@@ -104,8 +104,7 @@ namespace BugSplatDotNetStandard.Api
             var description = GetStringValueOrDefault(overridePostOptions?.Description, defaultPostOptions?.Description);
             var feedbackJson = JsonSerializer.Serialize(new Dictionary<string, string>
             {
-                // "title" is the key BugSplat accepts for the group
-                { "title", group },
+                { "group", group },
                 { "description", description }
             });
             using (var feedbackTempFile = TempFileFactory.CreateFromBytes("feedback.json", Encoding.UTF8.GetBytes(feedbackJson)))

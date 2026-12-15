@@ -368,7 +368,7 @@ namespace Tests
 
             Assert.IsNotNull(capturedBytes);
             var feedbackJson = Encoding.UTF8.GetString(capturedBytes);
-            Assert.That(feedbackJson, Does.Contain("\"title\":\"Group with \\\"quotes\\\"\""));
+            Assert.That(feedbackJson, Does.Contain("\"group\":\"Group with \\\"quotes\\\"\""));
             Assert.That(feedbackJson, Does.Contain("Line1\\nLine2\\twith \\\"quotes\\\""));
         }
 
