@@ -42,7 +42,7 @@ namespace Tests
             yield return new TestCaseData((Func<BugSplat, string, Task>)((bugsplat, file) => bugsplat.Post(new FileInfo(file), new MinidumpPostOptions()))).SetName("Post(minidump)");
             yield return new TestCaseData((Func<BugSplat, string, Task>)((bugsplat, file) => bugsplat.Post(new FileInfo(file), new XmlPostOptions()))).SetName("Post(xml)");
             yield return new TestCaseData((Func<BugSplat, string, Task>)((bugsplat, file) => bugsplat.Post(new FileInfo(file), new BugSplatPostOptions()))).SetName("Post(crash file)");
-            yield return new TestCaseData((Func<BugSplat, string, Task>)((bugsplat, _) => bugsplat.PostFeedback("feedback title"))).SetName("PostFeedback");
+            yield return new TestCaseData((Func<BugSplat, string, Task>)((bugsplat, _) => bugsplat.PostFeedback("Bug"))).SetName("PostFeedback");
         }
 
         [TestCaseSource(nameof(Posts))]

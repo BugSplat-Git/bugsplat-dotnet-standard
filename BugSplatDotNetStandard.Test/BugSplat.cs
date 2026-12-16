@@ -54,10 +54,10 @@ namespace Tests
         [TestCase(null)]
         [TestCase("")]
         [TestCase("   ")]
-        public void BugSplat_PostFeedback_ShouldThrowIfTitleIsBlank(string title)
+        public void BugSplat_PostFeedback_ShouldThrowIfGroupIsBlank(string group)
         {
             var bugsplat = new BugSplat("fred", "my-app", "1.0.0");
-            Assert.ThrowsAsync<ArgumentException>(() => bugsplat.PostFeedback(title));
+            Assert.ThrowsAsync<ArgumentException>(() => bugsplat.PostFeedback(group));
         }
     }
 
