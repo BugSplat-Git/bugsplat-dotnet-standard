@@ -9,16 +9,18 @@
     <Copyright>Copyright BugSplat, All Rights Reserved</Copyright>
     <PackageProjectUrl>https://www.bugsplat.com</PackageProjectUrl>
     <PackageTags>bugsplat crash reporting reporter unhandled exception error catch analytics debug debugging debugger stack trace line numbers net uwp core mono unity xamarin maui</PackageTags>
-    <AssemblyVersion>5.0.0.0</AssemblyVersion>
-    <FileVersion>5.0.0.0</FileVersion>
+    <AssemblyVersion>6.0.0.0</AssemblyVersion>
+    <FileVersion>6.0.0.0</FileVersion>
     <PackageIconUrl></PackageIconUrl>
     <RepositoryUrl>https://github.com/BugSplat-Git/bugsplat-dotnet-standard</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
-    <Version>5.0.0.0</Version>
+    <Version>6.0.0.0</Version>
     <PackageReleaseNotes>
-      * Breaking: Post and PostFeedback throw instead of returning null: ArgumentException or ArgumentNullException for invalid arguments, HttpRequestException when the request can't be sent or BugSplat returns an error status, and TaskCanceledException on a timeout
-      * Breaking: JsonObject is now internal and its GetValue method has been removed
-      * A missing JSON key no longer throws and catches a NullReferenceException on every successful post
+      * Breaking: PostFeedback's first parameter is now named group instead of title. Calls that pass it by position still compile; replace title: with group: in calls that name it
+      * Feedback is sent with the group field instead of title
+      * The BUGSPLAT_SCHEME and BUGSPLAT_PORT environment variables change the scheme and port used for crash and feedback uploads, for testing against a local server
+      * Upgrading from 4.x: since 5.0.0, Post and PostFeedback throw instead of returning null. They throw ArgumentException or ArgumentNullException for invalid arguments, HttpRequestException when the request can't be sent or BugSplat returns an error status, and TaskCanceledException on a timeout
+      * Upgrading from 4.x: since 5.0.0, JsonObject is internal and its GetValue method has been removed
     </PackageReleaseNotes>
     <PackageLicenseFile>LICENSE.md</PackageLicenseFile>
     <PackageReadmeFile>README.md</PackageReadmeFile>
