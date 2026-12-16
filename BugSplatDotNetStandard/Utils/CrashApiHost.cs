@@ -3,20 +3,9 @@ using System;
 namespace BugSplatDotNetStandard.Utils
 {
     /// <summary>
-    /// Base URL for the crash API calls made against a database's host (getCrashUploadUrl and
-    /// commitS3CrashUpload): {scheme}://{database}.bugsplat.com[:port].
-    ///
-    /// BUGSPLAT_SCHEME (http or https) and BUGSPLAT_PORT (1 to 65535) change the scheme and port,
-    /// for testing against a local BugSplat backend: map local.bugsplat.com to 127.0.0.1 in the
-    /// hosts file, post to database "local", and set BUGSPLAT_SCHEME=http and BUGSPLAT_PORT=8080.
-    /// Without them, request URLs are https://{database}.bugsplat.com as before.
-    ///
-    /// SECURITY: the host can't be changed. The server files a report under the database named
-    /// by the host's first label, so a host override would let anyone able to set an environment
-    /// variable send reports into another database. Each variable is checked on its own: an
-    /// invalid scheme falls back to https and an invalid port to the scheme's default. This
-    /// library has no logger, so ignored values are not reported. bugsplat-windows and
-    /// bugsplat-native read the same two variables.
+    /// Builds the crash API base URL. BUGSPLAT_SCHEME and BUGSPLAT_PORT override the scheme and port
+    /// for testing against a local backend. The host is deliberately not configurable: the server
+    /// uses it to choose the database a report is filed under.
     /// </summary>
     internal static class CrashApiHost
     {
